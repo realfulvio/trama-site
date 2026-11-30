@@ -26,8 +26,8 @@ THIRD_PARTY = re.compile(r"\bPZ[A-Z]\b|Prism|GraphPad|\.pz", re.I)
 TEXT = {
     "it": {
         "path": "novita/index.html", "url": "https://tramastat.org/novita/", "alt": "https://tramastat.org/en/whats-new/",
-        "title": "Le ultime novità di Trama",
-        "desc": "Analisi, fogli, grafici e correzioni nelle ultime dieci versioni di Trama.",
+        "title": "Novità di Trama: ultime versioni e cambiamenti",
+        "desc": "Analisi statistiche, fogli di lavoro, grafici e correzioni nelle ultime dieci versioni di Trama, il software di statistica per Windows.",
         "skip": "Vai al contenuto", "lang": "Lingua", "nav": "Pagine",
         "h1": "Novità", "lead": "Che cosa è cambiato nelle ultime dieci versioni di Trama.",
         "latest": "Ultima versione", "notes": "Note di rilascio e download", "all": "Tutte le versioni su GitHub",
@@ -36,8 +36,8 @@ TEXT = {
     },
     "en": {
         "path": "en/whats-new/index.html", "url": "https://tramastat.org/en/whats-new/", "alt": "https://tramastat.org/novita/",
-        "title": "What’s new in Trama",
-        "desc": "Analyses, worksheets, graphs and fixes in the ten most recent Trama releases.",
+        "title": "What’s new in Trama: latest releases and changes",
+        "desc": "Statistical analyses, worksheets, graphs and fixes in the ten most recent releases of Trama, the free statistics software for Windows.",
         "skip": "Skip to content", "lang": "Language", "nav": "Pages",
         "h1": "What’s new", "lead": "Changes in the ten most recent Trama releases.",
         "latest": "Latest version", "notes": "Release notes and download", "all": "All versions on GitHub",
