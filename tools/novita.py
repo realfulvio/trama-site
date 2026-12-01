@@ -47,9 +47,14 @@ TEXT = {
 }
 
 
-def inline(md):
-    out = html.escape(md, quote=False)
-    out = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", out)          # i link interni ai docs non servono sul sito
+def inline(md, version):
+    out = html.escape(md.replace("….", "…"), quote=False)
+    def link(match):
+        label, target = match.groups()
+        if re.fullmatch(r"[a-zA-Z0-9._-]+\.md", target):
+            return f'<a href="https://github.com/realfulvio/Trama/blob/v{version}/docs/{target}">{label}</a>'
+        return label
+    out = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", link, out)
     out = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", out)
     out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
     return out
@@ -134,7 +139,7 @@ def page(code, rels):
     for i, (ver, lang) in enumerate(rels):
         v = ".".join(map(str, ver))
         badge = f' <span class="tag">{t["latest"]}</span>' if i == 0 else ""
-        lis = "".join(f"<li>{inline(x)}</li>" for x in lang[code])
+        lis = "".join(f"<li>{inline(x, v)}</li>" for x in lang[code])
         details = f"<ul>{lis}</ul>" if lis else ""
         arts.append(
             f'<article class="rel rv{" latest" if i == 0 else ""}" id="v{v.replace(".", "-")}">'
