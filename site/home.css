@@ -198,7 +198,7 @@ details p { color: var(--muted); margin-top: 8px; max-width: 70ch; }
 .kit svg .ln[stroke="currentColor"] { color: var(--ink); }
 main > section:last-child { padding-bottom: 0; }
 
-/* nota sull'avviso SmartScreen sotto i pulsanti della testata */
-.smartscreen { max-width: 62ch; margin: var(--s4) auto 0; font-size: var(--fs-s); color: var(--on-navy-muted); text-align: center; line-height: 1.5; }
-.smartscreen b { color: var(--on-navy); font-weight: 600; }
-.smartscreen a { color: var(--mint); }
+
+/* nota sull'avviso di Windows nel riquadro finale */
+.close .note { margin-top: var(--s2); font-size: var(--fs-s); color: var(--on-navy-muted); }
+.close .note a { color: var(--mint); }
