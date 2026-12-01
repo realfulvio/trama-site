@@ -188,7 +188,7 @@ def page(code, rels):
 <p class="tl-end"><a href="https://github.com/realfulvio/Trama/releases">{t["all"]}</a></p>
 <div class="close rv"><div><h2>{t["close_h"]}</h2><p>{t["close_p"]}</p></div><div class="cta"><a class="btn" data-release-download href="{zip_url}">{DOWNLOAD_MARK}{t["dl_win"]}</a><a class="btn line" href="https://github.com/realfulvio/Trama">{GITHUB_MARK}{t["code"]}</a></div></div></div>
 </main>
-<footer><div class="wrap"><div class="brand"><img src="{up}site/trama.svg" alt="" width="34" height="34">Trama</div><nav aria-label="{t["nav"]}"><a href="{home}">{names[0]}</a><a href="{feats}">{names[1]}</a><a href="./">{names[2]}</a><a class="gh-foot" href="https://github.com/realfulvio/Trama">{GITHUB_MARK}GitHub</a><a href="https://github.com/realfulvio/Trama/blob/main/LICENSE">{"Licenza MIT" if code == "it" else "MIT licence"}</a></nav></div></footer>
+<footer><div class="wrap"><div class="brand"><img src="{up}site/trama.svg" alt="" width="34" height="34">Trama</div><nav aria-label="{t["nav"]}"><a href="{home}">{names[0]}</a><a href="{feats}">{names[1]}</a><a href="./">{names[2]}</a><a class="gh-foot" href="https://github.com/realfulvio/Trama">{GITHUB_MARK}GitHub</a><a href="https://github.com/realfulvio/Trama/blob/main/LICENSE">{"Licenza MIT" if code == "it" else "MIT licence"}</a><a href="../privacy/" data-privacy>Privacy</a></nav></div></footer>
 <script src="{up}site/motion.js" defer></script>
 <script src="{up}site/releases.js" defer></script>
 </body>
