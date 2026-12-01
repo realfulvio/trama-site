@@ -197,3 +197,8 @@ details p { color: var(--muted); margin-top: 8px; max-width: 70ch; }
 .limits .sub { color: var(--muted); margin-top: var(--s2); }
 .kit svg .ln[stroke="currentColor"] { color: var(--ink); }
 main > section:last-child { padding-bottom: 0; }
+
+
+/* nota sull'avviso di Windows nel riquadro finale */
+.close .note { margin-top: var(--s2); font-size: var(--fs-s); color: var(--on-navy-muted); }
+.close .note a { color: var(--mint); }

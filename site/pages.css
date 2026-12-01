@@ -25,3 +25,12 @@
 .rel.latest::before { top: calc(var(--s5) + 8px); }
 .page-body > .close { margin-top: var(--s6); }
 @media (prefers-reduced-motion: reduce) { .vers a { transition: none; } }
+
+/* testo continuo (privacy) */
+.prose { max-width: 72ch; line-height: 1.6; }
+.prose h2 { font-size: var(--fs-xl); margin: var(--s6) 0 var(--s3); }
+.prose h2:first-child { margin-top: 0; }
+.prose p, .prose li { margin: 0 0 var(--s3); }
+.prose ul { padding-left: 1.2em; margin: 0 0 var(--s4); }
+.prose a { color: var(--accent-strong); }
+.prose code { font-family: var(--mono); font-size: .9em; }
