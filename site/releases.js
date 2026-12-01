@@ -7,8 +7,8 @@
     catch { return false; }
   };
   const versionCore = version => version.replace(/^v/, "").split(/[+-]/, 1)[0].split(".").map(Number);
-  const staticTag = document.querySelector("[data-release-page]")?.getAttribute("href")
-    ?.match(/\/releases\/tag\/(v?\d+\.\d+\.\d+)/)?.[1];
+  const staticTag = document.querySelector("[data-release-download]")?.getAttribute("href")
+    ?.match(/\/releases\/download\/(v?\d+\.\d+\.\d+)/)?.[1];
   const minimum = staticTag ? versionCore(staticTag) : null;
   fetch("https://api.github.com/repos/realfulvio/Trama/releases?per_page=30", {
     signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer",
@@ -28,11 +28,16 @@
           const firstDifference = candidate.findIndex((value, index) => value !== minimum[index]);
           if (firstDifference >= 0 && candidate[firstDifference] < minimum[firstDifference]) continue;
         }
-        const asset = (Array.isArray(release.assets) ? release.assets : []).find(item =>
-          item.name === `Trama-${version}-Windows-x64.zip` && safeURL(item.browser_download_url, "github.com"));
-        if (!asset) continue;
+        const assets = Array.isArray(release.assets) ? release.assets : [];
+        const downloadLinks = [...document.querySelectorAll("[data-release-download]")];
+        const urls = downloadLinks.map(node => {
+          const suffix = node.dataset.releaseDownload === "installer" ? "-Setup.exe" : ".zip";
+          return assets.find(item => item.name === `Trama-${version}-Windows-x64${suffix}` &&
+            safeURL(item.browser_download_url, "github.com"))?.browser_download_url;
+        });
+        if (!urls.length || urls.some(url => !url)) continue;
         document.querySelectorAll("[data-release-version]").forEach(node => { node.textContent = `${release.prerelease ? "Beta " : ""}${version}`; });
-        document.querySelectorAll("[data-release-download]").forEach(node => { node.href = asset.browser_download_url; });
+        downloadLinks.forEach((node, index) => { node.href = urls[index]; });
         document.querySelectorAll("[data-release-page]").forEach(node => { node.href = release.html_url; node.textContent = `${document.documentElement.lang.startsWith("it") ? "Novità" : "What\'s new in"} ${version}`; });
         break;
       }

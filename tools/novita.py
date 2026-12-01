@@ -32,7 +32,7 @@ TEXT = {
         "h1": "Novità", "lead": "Che cosa è cambiato nelle ultime dieci versioni di Trama.",
         "latest": "Ultima versione", "notes": "Note di rilascio e download", "all": "Tutte le versioni su GitHub",
         "download": "Scarica",
-        "dl_long": "Scarica la {v}", "jump": "Vai a una versione", "close_h": "Scarica Trama", "close_p": "ZIP per Windows 10 e 11 a 64 bit. Estrai la cartella e apri Trama.exe.", "dl_win": "Scarica per Windows x64", "code": "Codice su GitHub",
+        "dl_long": "Scarica la {v}", "jump": "Vai a una versione", "close_h": "Scarica Trama", "close_p": "Installer e ZIP portabile per Windows 10 e 11 a 64 bit.", "dl_win": "Scarica per Windows x64", "code": "Codice su GitHub",
     },
     "en": {
         "path": "en/whats-new/index.html", "url": "https://tramastat.org/en/whats-new/", "alt": "https://tramastat.org/novita/",
@@ -42,7 +42,7 @@ TEXT = {
         "h1": "What’s new", "lead": "Changes in the ten most recent Trama releases.",
         "latest": "Latest version", "notes": "Release notes and download", "all": "All versions on GitHub",
         "download": "Download",
-        "dl_long": "Download {v}", "jump": "Jump to a version", "close_h": "Download Trama", "close_p": "ZIP for 64-bit Windows 10 and 11. Extract the folder and open Trama.exe.", "dl_win": "Download for Windows x64", "code": "Code on GitHub",
+        "dl_long": "Download {v}", "jump": "Jump to a version", "close_h": "Download Trama", "close_p": "Installer and portable ZIP for 64-bit Windows 10 and 11.", "dl_win": "Download for Windows x64", "code": "Code on GitHub",
     },
 }
 
@@ -128,6 +128,8 @@ def page(code, rels):
     gh_label = "Codice sorgente su GitHub" if code == "it" else "Source code on GitHub"
     latest = ".".join(map(str, rels[0][0]))
     zip_url = f"https://github.com/realfulvio/Trama/releases/download/v{latest}/Trama-{latest}-Windows-x64.zip"
+    installer_url = zip_url.removesuffix(".zip") + "-Setup.exe"
+    portable_label = "ZIP portabile" if code == "it" else "Portable ZIP"
     arts = []
     for i, (ver, lang) in enumerate(rels):
         v = ".".join(map(str, ver))
@@ -166,7 +168,7 @@ def page(code, rels):
 <meta property="og:url" content="{t["url"]}">
 <meta property="og:title" content="{t["title"]}">
 <meta property="og:description" content="{t["desc"]}">
-<meta property="og:image" content="https://tramastat.org/media/workflows-120/workspace-{code}.png">
+<meta property="og:image" content="https://tramastat.org/media/workflows-121/workspace-{code}.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#08232f">
 </head>
@@ -177,16 +179,16 @@ def page(code, rels):
 <nav aria-label="{t["nav"]}"><a href="{home}">{names[0]}</a><a href="{feats}">{names[1]}</a><a href="./" aria-current="page">{names[2]}</a></nav>
 <div class="langs" role="group" aria-label="{t["lang"]}">{langs}</div>
 <a class="gh" href="https://github.com/realfulvio/Trama" aria-label="{gh_label}" title="{gh_label}">{GITHUB_MARK}<span>GitHub</span></a>
-<a class="btn" data-release-download href="{zip_url}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>{t["download"]}</a></div></header>
+<a class="btn" data-release-download="installer" href="{installer_url}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>{t["download"]}</a></div></header>
 <main id="contenuto">
 <div class="phead">{CURVES}<div class="wrap page-in"><h1>{t["h1"]}</h1><p>{t["lead"]}</p>
-<div class="cta"><a class="btn" data-release-download href="{zip_url}">{DOWNLOAD_MARK}{t["dl_long"].format(v=latest)}</a><a class="btn line" href="https://github.com/realfulvio/Trama">{GITHUB_MARK}{t["code"]}</a></div>
+<div class="cta"><a class="btn" data-release-download="installer" href="{installer_url}">{DOWNLOAD_MARK}{t["dl_long"].format(v=latest)}</a><a class="btn line" data-release-download="portable" href="{zip_url}">{portable_label}</a><a class="btn line" href="https://github.com/realfulvio/Trama">{GITHUB_MARK}{t["code"]}</a></div>
 <ul class="vers" aria-label="{t["jump"]}">{vers}</ul></div></div>
 <div class="wrap page-body"><div class="tl">
 {chr(10).join(arts)}
 </div>
 <p class="tl-end"><a href="https://github.com/realfulvio/Trama/releases">{t["all"]}</a></p>
-<div class="close rv"><div><h2>{t["close_h"]}</h2><p>{t["close_p"]}</p></div><div class="cta"><a class="btn" data-release-download href="{zip_url}">{DOWNLOAD_MARK}{t["dl_win"]}</a><a class="btn line" href="https://github.com/realfulvio/Trama">{GITHUB_MARK}{t["code"]}</a></div></div></div>
+<div class="close rv"><div><h2>{t["close_h"]}</h2><p>{t["close_p"]}</p></div><div class="cta"><a class="btn" data-release-download="installer" href="{installer_url}">{DOWNLOAD_MARK}{t["dl_win"]}</a><a class="btn line" data-release-download="portable" href="{zip_url}">{portable_label}</a><a class="btn line" href="https://github.com/realfulvio/Trama">{GITHUB_MARK}{t["code"]}</a></div></div></div>
 </main>
 <footer><div class="wrap"><div class="brand"><img src="{up}site/trama.svg" alt="" width="34" height="34">Trama</div><nav aria-label="{t["nav"]}"><a href="{home}">{names[0]}</a><a href="{feats}">{names[1]}</a><a href="./">{names[2]}</a><a class="gh-foot" href="https://github.com/realfulvio/Trama">{GITHUB_MARK}GitHub</a><a href="https://github.com/realfulvio/Trama/blob/main/LICENSE">{"Licenza MIT" if code == "it" else "MIT licence"}</a><a href="../privacy/" data-privacy>Privacy</a></nav></div></footer>
 <script src="{up}site/motion.js" defer></script>
@@ -207,6 +209,8 @@ def refresh_release_fields(version):
         text = path.read_text(encoding="utf-8")
         text = re.sub(rf"{RELEASE_ROOT}/download/v{VERSION}/Trama-{VERSION}-Windows-x64\.zip",
                       f"{RELEASE_ROOT}/download/v{version}/Trama-{version}-Windows-x64.zip", text)
+        text = re.sub(rf"{RELEASE_ROOT}/download/v{VERSION}/Trama-{VERSION}-Windows-x64-Setup\.exe",
+                      f"{RELEASE_ROOT}/download/v{version}/Trama-{version}-Windows-x64-Setup.exe", text)
         text = re.sub(rf"{RELEASE_ROOT}/tag/v{VERSION}", f"{RELEASE_ROOT}/tag/v{version}", text)
         if name in ("index.html", "en/index.html"):
             text = re.sub(rf'("softwareVersion":"){VERSION}(")', rf'\g<1>{version}\2', text)
