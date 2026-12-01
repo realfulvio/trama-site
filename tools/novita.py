@@ -32,7 +32,7 @@ TEXT = {
         "h1": "Novità", "lead": "Che cosa è cambiato nelle ultime dieci versioni di Trama.",
         "latest": "Ultima versione", "notes": "Note di rilascio e download", "all": "Tutte le versioni su GitHub",
         "download": "Scarica",
-        "dl_long": "Scarica la {v}", "jump": "Vai a una versione", "close_h": "Scarica Trama", "close_p": "ZIP per Windows 10 e 11 a 64 bit. Estrai la cartella e apri Trama.exe.", "dl_win": "Scarica per Windows x64", "code": "Codice su GitHub",
+        "dl_long": "Scarica la {v}", "jump": "Vai a una versione", "close_h": "Scarica Trama", "close_p": "ZIP per Windows 10 e 11 a 64 bit. Estrai la cartella e apri Trama.exe. Al primo avvio Windows può mostrare «Windows ha protetto il PC»: scegli «Ulteriori informazioni» e poi «Esegui comunque».", "dl_win": "Scarica per Windows x64", "code": "Codice su GitHub",
     },
     "en": {
         "path": "en/whats-new/index.html", "url": "https://tramastat.org/en/whats-new/", "alt": "https://tramastat.org/novita/",
@@ -42,7 +42,7 @@ TEXT = {
         "h1": "What’s new", "lead": "Changes in the ten most recent Trama releases.",
         "latest": "Latest version", "notes": "Release notes and download", "all": "All versions on GitHub",
         "download": "Download",
-        "dl_long": "Download {v}", "jump": "Jump to a version", "close_h": "Download Trama", "close_p": "ZIP for 64-bit Windows 10 and 11. Extract the folder and open Trama.exe.", "dl_win": "Download for Windows x64", "code": "Code on GitHub",
+        "dl_long": "Download {v}", "jump": "Jump to a version", "close_h": "Download Trama", "close_p": "ZIP for 64-bit Windows 10 and 11. Extract the folder and open Trama.exe. On first launch Windows may show “Windows protected your PC”: choose “More info”, then “Run anyway”.", "dl_win": "Download for Windows x64", "code": "Code on GitHub",
     },
 }
 
@@ -191,6 +191,7 @@ def page(code, rels):
 <footer><div class="wrap"><div class="brand"><img src="{up}site/trama.svg" alt="" width="34" height="34">Trama</div><nav aria-label="{t["nav"]}"><a href="{home}">{names[0]}</a><a href="{feats}">{names[1]}</a><a href="./">{names[2]}</a><a class="gh-foot" href="https://github.com/realfulvio/Trama">{GITHUB_MARK}GitHub</a><a href="https://github.com/realfulvio/Trama/blob/main/LICENSE">{"Licenza MIT" if code == "it" else "MIT licence"}</a></nav></div></footer>
 <script src="{up}site/motion.js" defer></script>
 <script src="{up}site/releases.js" defer></script>
+<script src="{up}site/consent.js" defer></script>
 </body>
 </html>
 """

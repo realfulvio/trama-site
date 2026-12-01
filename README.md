@@ -8,7 +8,7 @@ Pagina di presentazione di Trama, servita con GitHub Pages da questo ramo `main`
 - `novita/` e `en/whats-new/`: novità versione per versione, generate da `tools/novita.py` (vedi sotto).
 - `media/`: catture reali del programma con dati sintetici.
 
-HTML e CSS statici, poco JavaScript facoltativo (senza script le pagine restano complete), nessuna risorsa esterna.
+HTML e CSS statici, poco JavaScript facoltativo (senza script le pagine restano complete). Unica risorsa esterna: il tag di Google Ads in `site/consent.js`, caricato solo dopo il consenso nel banner cookie e spento finché `ADS_ID` è vuoto.
 
 Tutte le pagine hanno lo stesso menu: Home, Funzionalità, Novità.
 
