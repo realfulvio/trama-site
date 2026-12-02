@@ -192,7 +192,7 @@ details p { color: var(--muted); margin-top: 8px; max-width: 70ch; }
 .lift-note { margin-top: var(--s3); font-size: var(--fs-s); color: var(--muted); }
 .fit { margin: 0; }
 .fitband .fit { background: rgba(255, 255, 255, .04); }
-.meta a { color: var(--mint); }
+.meta a { color: var(--mint); display: inline-flex; align-items: center; min-height: 24px; }
 .meta [data-release-version] { color: var(--on-navy); font-weight: 700; }
 .limits .sub { color: var(--muted); margin-top: var(--s2); }
 .kit svg .ln[stroke="currentColor"] { color: var(--ink); }
