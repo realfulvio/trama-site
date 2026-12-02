@@ -191,7 +191,7 @@ def page(code, rels):
 <meta property="og:url" content="{t["url"]}">
 <meta property="og:title" content="{t["title"]}">
 <meta property="og:description" content="{t["desc"]}">
-<meta property="og:image" content="https://tramastat.org/media/workflows-121/workspace-{code}.png">
+<meta property="og:image" content="https://tramastat.org/media/workflows-{rels[0][0][1]}/workspace-{code}.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#08232f">
 </head>
@@ -241,6 +241,7 @@ def refresh_release_fields(version):
             text = re.sub(rf'Trama-{VERSION}-Windows-x64\.zip', f'Trama-{version}-Windows-x64.zip', text)
         else:
             text = re.sub(rf'{VERSION} beta', f'{version} beta', text)
+            text = re.sub(rf"((?:Novità |What's new in )){VERSION}(</a>)", rf"\g<1>{version}\2", text)
             for status in ("ok", "plan"):
                 count = text.count(f'data-s="{status}"')
                 text = re.sub(rf'(data-feature-count="{status}">)\d+', rf'\g<1>{count}', text)
