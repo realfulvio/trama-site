@@ -77,17 +77,20 @@ p { margin: 0; }
 .btn svg { width: 18px; height: 18px; flex: none; }
 .btn.line { background: transparent; color: var(--on-navy); border-color: var(--navy-line); }
 .btn.line:hover { background: var(--navy-3); border-color: var(--mint); color: var(--on-navy); }
-/* scarico a icona: icona grande, etichetta di una parola sotto; il nome completo sta in aria-label */
+/* scarico: icona a sinistra, nome e dettaglio piccolo; il nome completo sta in aria-label */
 .dl-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 28px; }
-.dl { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 112px; min-height: 104px; padding: 14px 8px 12px; border-radius: 18px; background: var(--teal); color: var(--navy); border: 2px solid var(--teal); text-decoration: none; font: 700 .8125rem/1.1 var(--display); letter-spacing: .02em; transition: transform .15s, background-color .15s, border-color .15s; }
-.dl svg { width: 40px; height: 40px; flex: none; }
+.dl { display: inline-flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 24px 10px 18px; border-radius: 16px; background: var(--teal); color: var(--navy); border: 2px solid var(--teal); text-decoration: none; text-align: left; transition: transform .15s, background-color .15s, border-color .15s; }
+.dl svg { width: 34px; height: 34px; flex: none; }
+.dl b { display: block; font: 700 1rem/1.15 var(--display); }
+.dl small { display: block; margin-top: 3px; font-size: .75rem; font-weight: 500; opacity: .78; }
 .dl:hover { background: var(--mint); border-color: var(--mint); color: var(--navy); transform: translateY(-2px); }
 .dl:active { transform: none; }
 .dl.alt { background: transparent; color: var(--on-navy); border-color: var(--navy-line); }
 .dl.alt svg { color: var(--mint); }
 .dl.alt:hover { background: var(--navy-3); border-color: var(--mint); color: var(--on-navy); }
-.dl.alt svg[viewBox="0 0 16 16"] { width: 36px; height: 36px; margin-block: 3px; }
+.dl.alt svg[viewBox="0 0 16 16"] { width: 30px; height: 30px; margin-inline: 2px; }
 .close .dl-row { margin-top: 0; }
+@media (max-width: 480px) { .dl-row .dl { flex: 1 1 100%; } }
 
 /* barra superiore */
 .top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--navy) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--navy-line); }
