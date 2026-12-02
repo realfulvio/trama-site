@@ -90,6 +90,7 @@ p { margin: 0; }
 .dl.alt:hover { background: var(--navy-3); border-color: var(--mint); color: var(--on-navy); }
 .dl.alt svg[viewBox="0 0 16 16"] { width: 30px; height: 30px; margin-inline: 2px; }
 .close .dl-row { margin-top: 0; }
+.phead .dl-row { justify-content: flex-start; margin-top: var(--s3); }
 @media (max-width: 480px) { .dl-row .dl { flex: 1 1 100%; } }
 
 /* barra superiore */
