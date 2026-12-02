@@ -17,7 +17,25 @@ from urllib.request import Request, urlopen
 
 CURVES = '<svg class="hero-bg" viewBox="0 0 1440 640" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M-20 560C420 560 520 150 1460 110"/><path pathLength="1" d="M-20 600C560 600 700 260 1460 220"/><path pathLength="1" d="M-20 500C300 500 420 60 1460 40"/></svg>'
 DOWNLOAD_MARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>'
+WINDOWS_MARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="9.5" height="9.5" rx=".6"/><rect x="12.5" y="2" width="9.5" height="9.5" rx=".6"/><rect x="2" y="12.5" width="9.5" height="9.5" rx=".6"/><rect x="12.5" y="12.5" width="9.5" height="9.5" rx=".6"/></svg>'
+USB_MARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.8 1.8h6.4a.8.8 0 0 1 .8.8v5H8v-5a.8.8 0 0 1 .8-.8zm1 1.8v1.6h1.6V3.6zm2.8 0v1.6h1.6V3.6z"/><path fill-rule="evenodd" d="M8.4 7.6h7.2a2.4 2.4 0 0 1 2.4 2.4v9.8a2.4 2.4 0 0 1-2.4 2.4H8.4A2.4 2.4 0 0 1 6 19.8V10a2.4 2.4 0 0 1 2.4-2.4zM12 14.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/></svg>'
 GITHUB_MARK = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>'
+
+
+def download_row(code, installer_url, zip_url):
+    """Pulsanti di scarico come nella home: icona, nome e dettaglio piccolo; nome completo in aria-label."""
+    if code == "it":
+        items = (("Scarica l’installer per Windows x64", "Installer", "Windows x64 · .exe"),
+                 ("Scarica la versione portabile per Windows x64 (ZIP)", "Portabile", "Windows x64 · .zip"),
+                 ("Codice sorgente su GitHub", "Codice", "su GitHub"))
+    else:
+        items = (("Download the Windows x64 installer", "Installer", "Windows x64 · .exe"),
+                 ("Download the portable version for Windows x64 (ZIP)", "Portable", "Windows x64 · .zip"),
+                 ("Source code on GitHub", "Code", "on GitHub"))
+    (ia, il, isub), (pa, pl, psub), (ga, gl, gsub) = items
+    return (f'<div class="dl-row"><a class="dl" data-release-download="installer" href="{installer_url}" aria-label="{ia}" title="{ia}">{WINDOWS_MARK}<span><b>{il}</b><small>{isub}</small></span></a>'
+            f'<a class="dl alt" data-release-download="portable" href="{zip_url}" aria-label="{pa}" title="{pa}">{USB_MARK}<span><b>{pl}</b><small>{psub}</small></span></a>'
+            f'<a class="dl alt" href="https://github.com/realfulvio/Trama" aria-label="{ga}" title="{ga}">{GITHUB_MARK}<span><b>{gl}</b><small>{gsub}</small></span></a></div>')
 SITE = Path(__file__).resolve().parent.parent
 FIRST = (0, 104, 0)
 RECENT_RELEASES = 10
@@ -134,7 +152,7 @@ def page(code, rels):
     latest = ".".join(map(str, rels[0][0]))
     zip_url = f"https://github.com/realfulvio/Trama/releases/download/v{latest}/Trama-{latest}-Windows-x64.zip"
     installer_url = zip_url.removesuffix(".zip") + "-Setup.exe"
-    portable_label = "ZIP portabile" if code == "it" else "Portable ZIP"
+    dl_row = download_row(code, installer_url, zip_url)
     arts = []
     for i, (ver, lang) in enumerate(rels):
         v = ".".join(map(str, ver))
@@ -187,13 +205,13 @@ def page(code, rels):
 <a class="btn" data-release-download="installer" href="{installer_url}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>{t["download"]}</a></div></header>
 <main id="contenuto">
 <div class="phead">{CURVES}<div class="wrap page-in"><h1>{t["h1"]}</h1><p>{t["lead"]}</p>
-<div class="cta"><a class="btn" data-release-download="installer" href="{installer_url}">{DOWNLOAD_MARK}{t["dl_long"].format(v=latest)}</a><a class="btn line" data-release-download="portable" href="{zip_url}">{portable_label}</a><a class="btn line" href="https://github.com/realfulvio/Trama">{GITHUB_MARK}{t["code"]}</a></div>
+{dl_row}
 <ul class="vers" aria-label="{t["jump"]}">{vers}</ul></div></div>
 <div class="wrap page-body"><div class="tl">
 {chr(10).join(arts)}
 </div>
 <p class="tl-end"><a href="https://github.com/realfulvio/Trama/releases">{t["all"]}</a></p>
-<div class="close rv"><div><h2>{t["close_h"]}</h2><p>{t["close_p"]}</p></div><div class="cta"><a class="btn" data-release-download="installer" href="{installer_url}">{DOWNLOAD_MARK}{t["dl_win"]}</a><a class="btn line" data-release-download="portable" href="{zip_url}">{portable_label}</a><a class="btn line" href="https://github.com/realfulvio/Trama">{GITHUB_MARK}{t["code"]}</a></div></div></div>
+<div class="close rv"><div><h2>{t["close_h"]}</h2><p>{t["close_p"]}</p></div>{dl_row}</div></div>
 </main>
 <footer><div class="wrap"><div class="brand"><img src="{up}site/trama.svg" alt="" width="34" height="34">Trama</div><nav aria-label="{t["nav"]}"><a href="{home}">{names[0]}</a><a href="{feats}">{names[1]}</a><a href="./">{names[2]}</a><a class="gh-foot" href="https://github.com/realfulvio/Trama">{GITHUB_MARK}GitHub</a><a href="https://github.com/realfulvio/Trama/blob/main/LICENSE">{"Licenza MIT" if code == "it" else "MIT licence"}</a><a href="../privacy/" data-privacy>Privacy</a></nav></div></footer>
 <script src="{up}site/motion.js" defer></script>
