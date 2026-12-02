@@ -71,6 +71,8 @@ def inline(md, version):
         label, target = match.groups()
         if re.fullmatch(r"[a-zA-Z0-9._-]+\.md", target):
             return f'<a href="https://github.com/realfulvio/Trama/blob/v{version}/docs/{target}">{label}</a>'
+        if re.fullmatch(r"examples/[a-zA-Z0-9_-]+\.alab", target):
+            return f'<a href="https://raw.githubusercontent.com/realfulvio/Trama/v{version}/docs/{target}">{label}</a>'
         return label
     out = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", link, out)
     out = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", out)
