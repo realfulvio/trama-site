@@ -229,7 +229,8 @@ RELEASE_ROOT = "https://github.com/realfulvio/Trama/releases"
 
 def refresh_release_fields(version):
     """Update static downloads and the catalogue release labels, including without JavaScript."""
-    for name in ("index.html", "en/index.html", "funzionalita/index.html", "en/features/index.html"):
+    for name in ("index.html", "en/index.html", "funzionalita/index.html", "en/features/index.html",
+                 "privacy/index.html", "en/privacy/index.html"):
         path = SITE / name
         text = path.read_text(encoding="utf-8")
         text = re.sub(rf"{RELEASE_ROOT}/download/v{VERSION}/Trama-{VERSION}-Windows-x64\.zip",
@@ -241,7 +242,7 @@ def refresh_release_fields(version):
             text = re.sub(rf'("softwareVersion":"){VERSION}(")', rf'\g<1>{version}\2', text)
             text = re.sub(rf'(data-release-version>Beta ){VERSION}', rf'\g<1>{version}', text)
             text = re.sub(rf'Trama-{VERSION}-Windows-x64\.zip', f'Trama-{version}-Windows-x64.zip', text)
-        else:
+        elif name in ("funzionalita/index.html", "en/features/index.html"):
             text = re.sub(rf'{VERSION} beta', f'{version} beta', text)
             text = re.sub(rf"((?:Novità |What's new in )){VERSION}(</a>)", rf"\g<1>{version}\2", text)
             for status in ("ok", "plan"):
