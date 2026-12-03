@@ -114,7 +114,7 @@ def published_releases():
     return releases
 
 
-def releases(trama):
+def releases(trama, published):
     notes = {}
     for f in sorted((Path(trama) / "docs").glob("release-*.md")):
         text = f.read_text(encoding="utf-8")
@@ -122,7 +122,6 @@ def releases(trama):
         if m:
             notes[tuple(map(int, m.groups()))] = text
 
-    published = published_releases()
     recent = sorted(published, key=lambda v: (published[v]["published_at"], v), reverse=True)[:RECENT_RELEASES]
     if not recent:
         sys.exit("Nessuna versione di Trama pubblicata.")
@@ -139,11 +138,24 @@ def releases(trama):
                 if THIRD_PARTY.search(i):
                     print(f"saltata ({code} {'.'.join(map(str, ver))}): {i[:70]}…")
             lang[code] = kept
-        found.append((ver, lang))
+        found.append((ver, lang, published[ver]["prerelease"]))
     return found
 
 
-def page(code, rels):
+def download_release(published):
+    """Prefer a published stable release with both Windows downloads available."""
+    for version, release in sorted(published.items(), key=lambda item: (not item[1]["prerelease"], item[0]),
+                                   reverse=True):
+        label = ".".join(map(str, version))
+        expected = {f"{RELEASE_ROOT}/download/v{label}/Trama-{label}-Windows-x64{ext}"
+                    for ext in (".zip", "-Setup.exe")}
+        urls = {asset["browser_download_url"] for asset in release["assets"] if asset["state"] == "uploaded"}
+        if expected <= urls:
+            return label, release["prerelease"]
+    raise ValueError("Nessuna versione con installer e portabile disponibili.")
+
+
+def page(code, rels, download):
     t = TEXT[code]
     up = "../../" if code == "en" else "../"
     home = up + ("en/" if code == "en" else "")
@@ -151,22 +163,24 @@ def page(code, rels):
     other = up + ("novita/" if code == "en" else "en/whats-new/")
     names = {"it": ("Home", "Funzionalità", "Novità"), "en": ("Home", "Features", "What’s new")}[code]
     gh_label = "Codice sorgente su GitHub" if code == "it" else "Source code on GitHub"
-    latest = ".".join(map(str, rels[0][0]))
-    zip_url = f"https://github.com/realfulvio/Trama/releases/download/v{latest}/Trama-{latest}-Windows-x64.zip"
+    version, beta = download
+    channel = "beta" if beta else "stable"
+    zip_url = f"{RELEASE_ROOT}/download/v{version}/Trama-{version}-Windows-x64.zip"
     installer_url = zip_url.removesuffix(".zip") + "-Setup.exe"
     dl_row = download_row(code, installer_url, zip_url)
     arts = []
-    for i, (ver, lang) in enumerate(rels):
+    for i, (ver, lang, prerelease) in enumerate(rels):
         v = ".".join(map(str, ver))
+        title = f"{v} beta" if prerelease else v
         badge = f' <span class="tag">{t["latest"]}</span>' if i == 0 else ""
         lis = "".join(f"<li>{inline(x, v)}</li>" for x in lang[code])
         details = f"<ul>{lis}</ul>" if lis else ""
         arts.append(
             f'<article class="rel rv{" latest" if i == 0 else ""}" id="v{v.replace(".", "-")}">'
-            f'<h2>Trama {v} beta{badge}</h2>{details}'
+            f'<h2>Trama {title}{badge}</h2>{details}'
             f'<a href="https://github.com/realfulvio/Trama/releases/tag/v{v}">{t["notes"]}</a></article>'
         )
-    vers = "".join(f'<li><a href="#v{".".join(map(str, ver)).replace(".", "-")}">{".".join(map(str, ver))}</a></li>' for ver, _ in rels)
+    vers = "".join(f'<li><a href="#v{".".join(map(str, ver)).replace(".", "-")}">{".".join(map(str, ver))}</a></li>' for ver, _, _ in rels)
     langs = (
         f'<span class="on" aria-current="true" lang="it" title="Italiano">IT</span><a href="{other}" hreflang="en" lang="en" title="English" aria-label="English">EN</a>'
         if code == "it" else
@@ -180,7 +194,7 @@ def page(code, rels):
         raise ValueError(f"{homepage}: social preview image missing")
     social_url = "https://tramastat.org/" + html.escape(picture[1], quote=True)
     return f"""<!doctype html>
-<html lang="{code}">
+<html lang="{code}" data-release-channel="{channel}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -233,24 +247,33 @@ VERSION = r"\d+\.\d+\.\d+"
 RELEASE_ROOT = "https://github.com/realfulvio/Trama/releases"
 
 
-def refresh_release_fields(version):
+def refresh_release_fields(download, catalogue):
     """Update static downloads and the catalogue release labels, including without JavaScript."""
+    version, beta = download
+    channel = "beta" if beta else "stable"
+    catalogue_version = ".".join(map(str, catalogue[0]))
+    catalogue_title = f"{catalogue_version} beta" if catalogue[2] else catalogue_version
     for name in ("index.html", "en/index.html", "funzionalita/index.html", "en/features/index.html",
                  "privacy/index.html", "en/privacy/index.html"):
         path = SITE / name
         text = path.read_text(encoding="utf-8")
+        text = re.sub(r'(<html lang="(?:it|en)")(?: data-release-channel="[^"]+")?(>)',
+                      rf'\g<1> data-release-channel="{channel}"\2', text)
         text = re.sub(rf"{RELEASE_ROOT}/download/v{VERSION}/Trama-{VERSION}-Windows-x64\.zip",
                       f"{RELEASE_ROOT}/download/v{version}/Trama-{version}-Windows-x64.zip", text)
         text = re.sub(rf"{RELEASE_ROOT}/download/v{VERSION}/Trama-{VERSION}-Windows-x64-Setup\.exe",
                       f"{RELEASE_ROOT}/download/v{version}/Trama-{version}-Windows-x64-Setup.exe", text)
-        text = re.sub(rf"{RELEASE_ROOT}/tag/v{VERSION}", f"{RELEASE_ROOT}/tag/v{version}", text)
         if name in ("index.html", "en/index.html"):
+            label = f"Beta {version}" if beta else version
+            text = re.sub(rf"{RELEASE_ROOT}/tag/v{VERSION}", f"{RELEASE_ROOT}/tag/v{version}", text)
             text = re.sub(rf'("softwareVersion":"){VERSION}(")', rf'\g<1>{version}\2', text)
-            text = re.sub(rf'(data-release-version>Beta ){VERSION}', rf'\g<1>{version}', text)
+            text = re.sub(rf'(data-release-version>)(?:Beta )?{VERSION}', rf'\g<1>{label}', text)
             text = re.sub(rf'Trama-{VERSION}-Windows-x64\.zip', f'Trama-{version}-Windows-x64.zip', text)
         elif name in ("funzionalita/index.html", "en/features/index.html"):
-            text = re.sub(rf'{VERSION} beta', f'{version} beta', text)
-            text = re.sub(rf"((?:Novità |What's new in )){VERSION}(</a>)", rf"\g<1>{version}\2", text)
+            text = re.sub(rf"((?:Trama |nella |in the )){VERSION}(?: beta)?", rf"\g<1>{catalogue_title}", text)
+            text = re.sub(rf"{RELEASE_ROOT}/tag/v{VERSION}", f"{RELEASE_ROOT}/tag/v{catalogue_version}", text)
+            text = re.sub(rf"((?:Novità |What's new in )){VERSION}(</a>)", rf"\g<1>{catalogue_version}\2", text)
+            text = text.replace(" data-release-page", "")
             for status in ("ok", "plan"):
                 count = text.count(f'data-s="{status}"')
                 text = re.sub(rf'(data-feature-count="{status}">)\d+', rf'\g<1>{count}', text)
@@ -267,13 +290,15 @@ def refresh_sitemap():
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    rels = releases(sys.argv[1])
+    published = published_releases()
+    rels = releases(sys.argv[1], published)
+    download = download_release(published)
     for code in ("it", "en"):
         out = SITE / TEXT[code]["path"]
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(page(code, rels), encoding="utf-8")
+        out.write_text(page(code, rels, download), encoding="utf-8")
         print("scritto", out.relative_to(SITE), len(rels), "versioni")
-    refresh_release_fields(".".join(map(str, rels[0][0])))
+    refresh_release_fields(download, rels[0])
     refresh_sitemap()
 
 

@@ -10,13 +10,14 @@
   const staticTag = document.querySelector("[data-release-download]")?.getAttribute("href")
     ?.match(/\/releases\/download\/(v?\d+\.\d+\.\d+)/)?.[1];
   const minimum = staticTag ? versionCore(staticTag) : null;
+  const stableOnly = document.documentElement.dataset.releaseChannel === "stable";
   fetch("https://api.github.com/repos/realfulvio/Trama/releases?per_page=30", {
     signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer",
     headers: { Accept: "application/vnd.github+json" }
   }).then(response => { if (!response.ok) throw new Error("Release lookup unavailable"); return response.json(); })
     .then(releases => {
       if (!Array.isArray(releases)) return;
-      const published = releases.filter(release => !release.draft &&
+      const published = releases.filter(release => !release.draft && (!stableOnly || release.prerelease === false) &&
         /^v?\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(release.tag_name || "") &&
         Number.isFinite(Date.parse(release.published_at)) && safeURL(release.html_url, "github.com"))
         .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
