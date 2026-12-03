@@ -23,7 +23,8 @@ aggiorna le voci della mappa in `funzionalita/index.html` e `en/features/index.h
 della release. Lo script legge le date di pubblicazione da GitHub e mostra nell’indice e nella pagina
 Novità le ultime dieci release in entrambe le lingue, con un link allo storico completo. Per i testi usa
 `docs/release-*.md` del clone e, se manca un file, le note pubblicate su GitHub.
-Lo script aggiorna i download statici, la versione delle home e del catalogo, i dati strutturati,
+La versione pubblicata più recente con installer e portabile x64 è il download principale,
+anche quando è una beta. Lo script aggiorna i download statici, la versione delle home e del catalogo, i dati strutturati,
 i contatori della mappa e le date nella sitemap. Salta, segnalandole, le voci che nominano prodotti
 di terzi.
 

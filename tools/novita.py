@@ -153,16 +153,15 @@ def has_windows_downloads(version, release):
 
 
 def download_release(published):
-    """Prefer a published stable release with both Windows downloads available."""
-    for version, release in sorted(published.items(), key=lambda item: (not item[1]["prerelease"], item[0]),
-                                   reverse=True):
+    """Choose the newest published version with both Windows downloads."""
+    for version, release in sorted(published.items(), reverse=True):
         label = ".".join(map(str, version))
         if has_windows_downloads(label, release):
             return label, release["prerelease"]
     raise ValueError("Nessuna versione con installer e portabile disponibili.")
 
 
-def page(code, rels, download, *, published):
+def page(code, rels, download):
     t = TEXT[code]
     up = "../../" if code == "en" else "../"
     home = up + ("en/" if code == "en" else "")
@@ -181,14 +180,9 @@ def page(code, rels, download, *, published):
         badge = f' <span class="tag">{t["latest"]}</span>' if i == 0 else ""
         lis = "".join(f"<li>{inline(x, v)}</li>" for x in lang[code])
         details = f"<ul>{lis}</ul>" if lis else ""
-        beta_links = ""
-        if i == 0 and prerelease and v != version and has_windows_downloads(v, published[ver]):
-            setup, portable = windows_downloads(v)
-            labels = ("Installer beta", "Portabile beta") if code == "it" else ("Beta installer", "Beta portable")
-            beta_links = f'<p><a href="{setup}">{labels[0]}</a> · <a href="{portable}">{labels[1]}</a></p>'
         arts.append(
             f'<article class="rel rv{" latest" if i == 0 else ""}" id="v{v.replace(".", "-")}">'
-            f'<h2>Trama {title}{badge}</h2>{details}{beta_links}'
+            f'<h2>Trama {title}{badge}</h2>{details}'
             f'<a href="https://github.com/realfulvio/Trama/releases/tag/v{v}">{t["notes"]}</a></article>'
         )
     vers = "".join(f'<li><a href="#v{".".join(map(str, ver)).replace(".", "-")}">{".".join(map(str, ver))}</a></li>' for ver, _, _ in rels)
@@ -264,6 +258,7 @@ def refresh_release_fields(download, catalogue):
     channel = "beta" if beta else "stable"
     catalogue_version = ".".join(map(str, catalogue[0]))
     catalogue_title = f"{catalogue_version} beta" if catalogue[2] else catalogue_version
+    feature_pages = {"index.html": "funzionalita/index.html", "en/index.html": "en/features/index.html"}
     for name in ("index.html", "en/index.html", "funzionalita/index.html", "en/features/index.html",
                  "privacy/index.html", "en/privacy/index.html"):
         path = SITE / name
@@ -274,12 +269,14 @@ def refresh_release_fields(download, catalogue):
                       f"{RELEASE_ROOT}/download/v{version}/Trama-{version}-Windows-x64.zip", text)
         text = re.sub(rf"{RELEASE_ROOT}/download/v{VERSION}/Trama-{VERSION}-Windows-x64-Setup\.exe",
                       f"{RELEASE_ROOT}/download/v{version}/Trama-{version}-Windows-x64-Setup.exe", text)
-        if name in ("index.html", "en/index.html"):
+        if name in feature_pages:
             label = f"Beta {version}" if beta else version
             text = re.sub(rf"{RELEASE_ROOT}/tag/v{VERSION}", f"{RELEASE_ROOT}/tag/v{version}", text)
             text = re.sub(rf'("softwareVersion":"){VERSION}(")', rf'\g<1>{version}\2', text)
             text = re.sub(rf'(data-release-version>)(?:Beta )?{VERSION}', rf'\g<1>{label}', text)
             text = re.sub(rf'Trama-{VERSION}-Windows-x64\.zip', f'Trama-{version}-Windows-x64.zip', text)
+            count = (SITE / feature_pages[name]).read_text(encoding="utf-8").count('data-s="ok"')
+            text = re.sub(r'<b data-map-count data-n="\d+">\d+</b>', f'<b data-map-count data-n="{count}">{count}</b>', text)
         elif name in ("funzionalita/index.html", "en/features/index.html"):
             text = re.sub(rf"((?:Trama |nella |in the )){VERSION}(?: beta)?", rf"\g<1>{catalogue_title}", text)
             text = re.sub(rf"{RELEASE_ROOT}/tag/v{VERSION}", f"{RELEASE_ROOT}/tag/v{catalogue_version}", text)
@@ -307,7 +304,7 @@ def main():
     for code in ("it", "en"):
         out = SITE / TEXT[code]["path"]
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(page(code, rels, download, published=published), encoding="utf-8")
+        out.write_text(page(code, rels, download), encoding="utf-8")
         print("scritto", out.relative_to(SITE), len(rels), "versioni")
     refresh_release_fields(download, rels[0])
     refresh_sitemap()

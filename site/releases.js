@@ -10,14 +10,13 @@
   const staticTag = document.querySelector("[data-release-download]")?.getAttribute("href")
     ?.match(/\/releases\/download\/(v?\d+\.\d+\.\d+)/)?.[1];
   const minimum = staticTag ? versionCore(staticTag) : null;
-  const stableOnly = document.documentElement.dataset.releaseChannel === "stable";
   fetch("https://api.github.com/repos/realfulvio/Trama/releases?per_page=30", {
     signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer",
     headers: { Accept: "application/vnd.github+json" }
   }).then(response => { if (!response.ok) throw new Error("Release lookup unavailable"); return response.json(); })
     .then(releases => {
       if (!Array.isArray(releases)) return;
-      const published = releases.filter(release => !release.draft && (!stableOnly || release.prerelease === false) &&
+      const published = releases.filter(release => !release.draft &&
         /^v?\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(release.tag_name || "") &&
         Number.isFinite(Date.parse(release.published_at)) && safeURL(release.html_url, "github.com"))
         .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
@@ -30,15 +29,13 @@
           if (firstDifference >= 0 && candidate[firstDifference] < minimum[firstDifference]) continue;
         }
         const assets = Array.isArray(release.assets) ? release.assets : [];
-        const downloadLinks = [...document.querySelectorAll("[data-release-download]")];
-        const urls = downloadLinks.map(node => {
-          const suffix = node.dataset.releaseDownload === "installer" ? "-Setup.exe" : ".zip";
-          return assets.find(item => item.name === `Trama-${version}-Windows-x64${suffix}` &&
+        const downloadURL = suffix =>
+          assets.find(item => item.name === `Trama-${version}-Windows-x64${suffix}` && item.state === "uploaded" &&
             safeURL(item.browser_download_url, "github.com"))?.browser_download_url;
-        });
-        if (!urls.length || urls.some(url => !url)) continue;
+        const urls = { installer: downloadURL("-Setup.exe"), portable: downloadURL(".zip") };
+        if (!urls.installer || !urls.portable) continue;
         document.querySelectorAll("[data-release-version]").forEach(node => { node.textContent = `${release.prerelease ? "Beta " : ""}${version}`; });
-        downloadLinks.forEach((node, index) => { node.href = urls[index]; });
+        document.querySelectorAll("[data-release-download]").forEach(node => { node.href = urls[node.dataset.releaseDownload]; });
         document.querySelectorAll("[data-release-page]").forEach(node => { node.href = release.html_url; node.textContent = `${document.documentElement.lang.startsWith("it") ? "Novità" : "What\'s new in"} ${version}`; });
         break;
       }
