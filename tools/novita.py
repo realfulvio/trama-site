@@ -173,6 +173,12 @@ def page(code, rels):
         f'<a href="{other}" hreflang="it" lang="it" title="Italiano" aria-label="Italiano">IT</a><span class="on" aria-current="true" lang="en" title="English">EN</span>'
     )
     it_url, en_url = TEXT["it"]["url"], TEXT["en"]["url"]
+    homepage = SITE / ("en/index.html" if code == "en" else "index.html")
+    picture = re.search(r'<meta property="og:image" content="https://tramastat\.org/([^"]+)">',
+                        homepage.read_text(encoding="utf-8"))
+    if picture is None or not (SITE / picture[1]).is_file():
+        raise ValueError(f"{homepage}: social preview image missing")
+    social_url = "https://tramastat.org/" + html.escape(picture[1], quote=True)
     return f"""<!doctype html>
 <html lang="{code}">
 <head>
@@ -193,7 +199,7 @@ def page(code, rels):
 <meta property="og:url" content="{t["url"]}">
 <meta property="og:title" content="{t["title"]}">
 <meta property="og:description" content="{t["desc"]}">
-<meta property="og:image" content="https://tramastat.org/media/workflows-{rels[0][0][1]}/workspace-{code}.png">
+<meta property="og:image" content="{social_url}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#08232f">
 </head>
