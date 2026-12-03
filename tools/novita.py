@@ -142,20 +142,27 @@ def releases(trama, published):
     return found
 
 
+def windows_downloads(version):
+    base = f"{RELEASE_ROOT}/download/v{version}/Trama-{version}-Windows-x64"
+    return base + "-Setup.exe", base + ".zip"
+
+
+def has_windows_downloads(version, release):
+    urls = {asset["browser_download_url"] for asset in release["assets"] if asset["state"] == "uploaded"}
+    return set(windows_downloads(version)) <= urls
+
+
 def download_release(published):
     """Prefer a published stable release with both Windows downloads available."""
     for version, release in sorted(published.items(), key=lambda item: (not item[1]["prerelease"], item[0]),
                                    reverse=True):
         label = ".".join(map(str, version))
-        expected = {f"{RELEASE_ROOT}/download/v{label}/Trama-{label}-Windows-x64{ext}"
-                    for ext in (".zip", "-Setup.exe")}
-        urls = {asset["browser_download_url"] for asset in release["assets"] if asset["state"] == "uploaded"}
-        if expected <= urls:
+        if has_windows_downloads(label, release):
             return label, release["prerelease"]
     raise ValueError("Nessuna versione con installer e portabile disponibili.")
 
 
-def page(code, rels, download):
+def page(code, rels, download, *, published):
     t = TEXT[code]
     up = "../../" if code == "en" else "../"
     home = up + ("en/" if code == "en" else "")
@@ -165,8 +172,7 @@ def page(code, rels, download):
     gh_label = "Codice sorgente su GitHub" if code == "it" else "Source code on GitHub"
     version, beta = download
     channel = "beta" if beta else "stable"
-    zip_url = f"{RELEASE_ROOT}/download/v{version}/Trama-{version}-Windows-x64.zip"
-    installer_url = zip_url.removesuffix(".zip") + "-Setup.exe"
+    installer_url, zip_url = windows_downloads(version)
     dl_row = download_row(code, installer_url, zip_url)
     arts = []
     for i, (ver, lang, prerelease) in enumerate(rels):
@@ -175,9 +181,14 @@ def page(code, rels, download):
         badge = f' <span class="tag">{t["latest"]}</span>' if i == 0 else ""
         lis = "".join(f"<li>{inline(x, v)}</li>" for x in lang[code])
         details = f"<ul>{lis}</ul>" if lis else ""
+        beta_links = ""
+        if i == 0 and prerelease and v != version and has_windows_downloads(v, published[ver]):
+            setup, portable = windows_downloads(v)
+            labels = ("Installer beta", "Portabile beta") if code == "it" else ("Beta installer", "Beta portable")
+            beta_links = f'<p><a href="{setup}">{labels[0]}</a> · <a href="{portable}">{labels[1]}</a></p>'
         arts.append(
             f'<article class="rel rv{" latest" if i == 0 else ""}" id="v{v.replace(".", "-")}">'
-            f'<h2>Trama {title}{badge}</h2>{details}'
+            f'<h2>Trama {title}{badge}</h2>{details}{beta_links}'
             f'<a href="https://github.com/realfulvio/Trama/releases/tag/v{v}">{t["notes"]}</a></article>'
         )
     vers = "".join(f'<li><a href="#v{".".join(map(str, ver)).replace(".", "-")}">{".".join(map(str, ver))}</a></li>' for ver, _, _ in rels)
@@ -296,7 +307,7 @@ def main():
     for code in ("it", "en"):
         out = SITE / TEXT[code]["path"]
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(page(code, rels, download), encoding="utf-8")
+        out.write_text(page(code, rels, download, published=published), encoding="utf-8")
         print("scritto", out.relative_to(SITE), len(rels), "versioni")
     refresh_release_fields(download, rels[0])
     refresh_sitemap()
