@@ -99,8 +99,9 @@ html:not(.anim) .ticker ul + ul { display: none; }
 .shot { display: block; cursor: zoom-in; background: #fff; }
 .shot img, .more img { display: block; width: 100%; height: auto; }
 /* con JavaScript le quattro schermate si sovrappongono e si alternano in dissolvenza */
-.js .stage { position: relative; aspect-ratio: 1320 / 810; display: block; background: #fff; }
+.js .stage { position: relative; aspect-ratio: 16 / 10; display: block; background: #fff; }
 .js .shot { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; }
+.js .shot img { height: 100%; object-fit: contain; background: var(--navy); }
 .js .shot.on { opacity: 1; visibility: visible; transition: opacity .6s ease; }
 .demo-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: var(--fs-s); color: var(--muted); }
 .zoom-hint { margin-left: auto; }
