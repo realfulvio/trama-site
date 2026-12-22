@@ -93,7 +93,11 @@ def bullets(block):
     if not items:  # alcune note inglesi sono un riassunto in prosa: ogni paragrafo diventa una voce
         paras = [" ".join(p.split()) for p in re.split(r"\n\s*\n", block)]
         return [p for p in paras if p and not p.startswith(("#", "Extract the ZIP", "Estrai lo ZIP")) and not p.lower().startswith("summary")]
-    return [" ".join(i) for i in items]
+    # Le novità dei comandi possono precedere l'elenco delle analisi.
+    lead = re.split(r"^- ", block, maxsplit=1, flags=re.M)[0]
+    intro = [" ".join(p.split()) for p in re.split(r"\n\s*\n", lead)
+             if "**" in p and not p.lstrip().startswith("#")]
+    return intro + [" ".join(i) for i in items]
 
 
 def published_releases():
